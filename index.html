@@ -4,32 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>فاطمة نبض قلبي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   html, body {
     height: 100%;
     overflow: hidden;
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-    background: #0a1128; /* لون احتياطي ليلي */
+    font-family: 'Almarai', sans-serif; 
+    background: #0a1128;
   }
 
-  /* ============ الخلفية (الصورة) ============ */
+  /* ============ الخلفية ============ */
   #bg-image {
     position: fixed;
     inset: 0;
-    background-image: url('bg.jpg'); /* اسم الصورة */
+    background-image: url('bg.jpg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     z-index: 1;
   }
 
-  /* تعتيم خفيف جداً لزيادة وضوح النصوص */
   #overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.25); /* تضليل خفيف */
+    background: rgba(0, 0, 0, 0.35);
     z-index: 2;
     pointer-events: none;
   }
@@ -44,15 +47,16 @@
     z-index: 10;
   }
 
-  /* ============ الكلمة الرئيسية (نيون متدرج + حدود سوداء) ============ */
+  /* ============ الكلمة الرئيسية ============ */
   .main-word {
-    font-size: clamp(2.2rem, 7vw, 5.5rem);
-    font-weight: 900;
+    font-size: clamp(1.8rem, 5vw, 3.8rem); 
+    font-weight: 800;
     cursor: pointer;
     user-select: none;
     text-align: center;
     padding: 0 1.2rem;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
+    transition: transform .3s ease, opacity .5s ease, font-size 0.4s ease;
     
     /* تدرج النيون */
     background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 50%, #a18cd1 100%);
@@ -60,7 +64,7 @@
     -webkit-text-fill-color: transparent;
     background-clip: text;
     
-    /* حدود الحروف السوداء (Webkit فقط في بعض المتصفحات، لذا نستخدم text-shadow للحدود) */
+    /* حدود الحروف السوداء */
     -webkit-text-stroke: 1.5px black; 
     
     /* هالة النيون */
@@ -68,12 +72,17 @@
       0 0 10px rgba(255, 154, 158, 0.8),
       0 0 20px rgba(161, 140, 209, 0.8),
       0 0 40px rgba(255, 255, 255, 0.5),
-      2px 2px 2px rgba(0,0,0,0.8); /* ظل إضافي للحدود */
+      2px 2px 2px rgba(0,0,0,0.8);
 
     animation: neonPulse 3s ease-in-out infinite;
-    transition: transform .3s ease, opacity .5s ease;
   }
   
+  /* كلاس خاص سيتم إضافته برمجياً للكلمات الإنجليزية */
+  .main-word.english-text {
+    font-size: clamp(1.3rem, 3.5vw, 2.8rem); /* حجم أصغر قليلاً للتناسق */
+    font-family: 'Segoe UI', Tahoma, sans-serif; /* خط انجليزي أنيق */
+  }
+
   .main-word:hover { transform: scale(1.05); }
   .main-word.fade-out { opacity: .2; }
 
@@ -90,41 +99,37 @@
     z-index: 9;
   }
 
-  /* أشعة الشمس الخفيفة جداً */
   .ray {
     position: absolute;
     left: 50%;
     top: 50%;
     width: 2px;
-    height: 100px; /* طول الشعاع */
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
+    height: 250px; 
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 100%);
     transform-origin: top center;
-    opacity: 0.15; /* خفيفة جداً */
+    opacity: 0.2;
     animation: rayPulse 4s ease-in-out infinite;
   }
 
   @keyframes rayPulse {
-    0%, 100% { opacity: 0.1; transform: scaleY(1); }
-    50% { opacity: 0.3; transform: scaleY(1.2); }
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 0.35; }
   }
 
   .orbit-word {
-    position: fixed;
+    position: absolute;
     pointer-events: none;
     z-index: 11;
     font-weight: 800;
     white-space: nowrap;
-    font-size: clamp(0.9rem, 1.5vw, 1.3rem);
-    
-    /* نيون للكلمات المدارية */
+    font-size: clamp(1rem, 2vw, 1.4rem);
     color: #fff;
     text-shadow:
       0 0 5px #fff,
       0 0 15px var(--c),
       0 0 30px var(--c),
-      1px 1px 2px #000; /* حد أسود خفيف */
-    
-    will-change: transform;
+      1px 1px 2px #000;
+    transform: translate(-50%, -50%);
   }
 
   /* ============ القلوب والورود ============ */
@@ -137,26 +142,68 @@
   }
 
   @keyframes particleFly {
-    0% {
-      transform: translate(-50%, -50%) scale(.2) rotate(0deg);
-      opacity: 0;
-    }
-    15% {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1) rotate(0deg);
-    }
-    70% {
-      opacity: 1;
-    }
-    100% {
-      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.8) rotate(var(--rot));
-      opacity: 0;
-    }
+    0% { transform: translate(-50%, -50%) scale(.2) rotate(0deg); opacity: 0; }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    70% { opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.8) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* ============ توقيع المصمم (Y فقط) ============ */
+  .designer-credit {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .y-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 34px;
+    height: 34px;
+  }
+
+  .letter-y {
+    position: relative;
+    color: #00ff41; /* أخضر نيون */
+    font-weight: 900;
+    font-size: 1.4rem;
+    z-index: 2;
+    text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;
+  }
+
+  /* تأثير النبضات الدائرية الخضراء */
+  .pulse-ring {
+    position: absolute;
+    border: 2px solid #00ff41;
+    border-radius: 50%;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    animation: ripple 2s ease-out infinite;
+    opacity: 0;
+  }
+
+  .pulse-ring:nth-child(2) {
+    animation-delay: 1s;
+  }
+
+  @keyframes ripple {
+    0% { transform: scale(0.5); opacity: 1; box-shadow: 0 0 10px #00ff41; }
+    100% { transform: scale(3); opacity: 0; }
   }
 
   .hint {
     position: fixed;
-    bottom: 20px;
+    bottom: 60px;
     left: 50%;
     transform: translateX(-50%);
     color: rgba(255,255,255,.9);
@@ -186,25 +233,51 @@
 
 <div class="hint">اضغط في أي مكان ❤🌹</div>
 
+<!-- توقيع المصمم (حرف Y فقط مع النبض) -->
+<div class="designer-credit">
+  <div class="y-container">
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <span class="letter-y">Y</span>
+  </div>
+</div>
+
 <script>
 /* ============================================================
-   1) الكلمة الرئيسية: عربي + إنجليزي
+   1) الكلمة الرئيسية
    ============================================================ */
-const words = ["فاطمة نبض قلبي", "Fatima, heartbeat of my heart"];
+// تم اختصار الإنجليزية لتصبح متناسقة
+const words = ["فاطمة نبض قلبي", "Fatima, my heartbeat"];
 let wordIndex = 0;
 const mainWord = document.getElementById('mainWord');
 
-setInterval(() => {
-  wordIndex = (wordIndex + 1) % words.length;
+// دالة لتحديث النص وتغيير الحجم حسب اللغة
+function updateMainWord() {
   mainWord.classList.add('fade-out');
+  
   setTimeout(() => {
-    mainWord.textContent = words[wordIndex];
+    const currentText = words[wordIndex];
+    mainWord.textContent = currentText;
+    
+    // إذا كانت الكلمة إنجليزية (لا تحتوي على حروف عربية)، طبق كلاس الحجم الأصغر
+    const isEnglish = /[a-zA-Z]/.test(currentText);
+    if (isEnglish) {
+      mainWord.classList.add('english-text');
+    } else {
+      mainWord.classList.remove('english-text');
+    }
+    
     mainWord.classList.remove('fade-out');
   }, 500);
+}
+
+setInterval(() => {
+  wordIndex = (wordIndex + 1) % words.length;
+  updateMainWord();
 }, 2500);
 
 /* ============================================================
-   2) الكلمات المدارية والأشعة
+   2) الكلمات المدارية (دوران منتظم)
    ============================================================ */
 const orbitWords = [
   "الحب", "الحنان", "الدفء", "الأمان", "الجمال",
@@ -218,13 +291,13 @@ const neonColors = [
 
 const orbitContainer = document.getElementById('orbitContainer');
 const orbiters = [];
-const rays = [];
 const centerX = () => window.innerWidth / 2;
 const centerY = () => window.innerHeight / 2;
 
-// إنشاء الكلمات والأشعة
+const RADIUS = Math.min(window.innerWidth, window.innerHeight) * 0.35; 
+const GLOBAL_SPEED = 0.005; 
+
 orbitWords.forEach((text, i) => {
-  // 1. الكلمة
   const el = document.createElement('div');
   el.className = 'orbit-word';
   el.textContent = text;
@@ -232,26 +305,18 @@ orbitWords.forEach((text, i) => {
   el.style.setProperty('--c', color);
   orbitContainer.appendChild(el);
 
-  // 2. الشعاع
   const ray = document.createElement('div');
   ray.className = 'ray';
-  // طول الشعاع يعتمد على نصف القطر التقريبي
-  const baseRadius = 200 + (i % 4) * 45;
-  ray.style.height = baseRadius + 'px';
+  ray.style.height = RADIUS + 'px';
   orbitContainer.appendChild(ray);
 
-  // حفظ البيانات
   const angleOffset = (i / orbitWords.length) * Math.PI * 2;
   
   orbiters.push({
     el,
     ray,
-    baseRadius: baseRadius,
     angle: angleOffset,
-    speed: 0.002 + (Math.random() * 0.002) * (i % 2 === 0 ? 1 : -1),
-    radiusWobble: 20 + Math.random() * 20,
-    wobbleSpeed: 0.0015 + Math.random() * 0.0015,
-    wobblePhase: Math.random() * Math.PI * 2
+    baseRadius: RADIUS
   });
 });
 
@@ -260,23 +325,17 @@ function animateOrbiters(t) {
   const cy = centerY();
 
   orbiters.forEach(o => {
-    o.angle += o.speed;
-    const wobble = Math.sin(t * o.wobbleSpeed + o.wobblePhase) * o.radiusWobble;
-    const r = o.baseRadius + wobble;
+    o.angle += GLOBAL_SPEED;
+    const x = cx + Math.cos(o.angle) * o.baseRadius;
+    const y = cy + Math.sin(o.angle) * o.baseRadius;
 
-    const x = cx + Math.cos(o.angle) * r;
-    const y = cy + Math.sin(o.angle) * r;
-
-    // تحديث موقع الكلمة
     o.el.style.left = x + 'px';
     o.el.style.top = y + 'px';
-    o.el.style.transform = `translate(-50%, -50%)`;
-    o.el.style.opacity = 0.9 + Math.sin(t * 0.002 + o.wobblePhase) * 0.1;
 
-    // تحديث الشعاع (يبدأ من المركز ويتجه نحو الكلمة)
-    // حساب الزاوية بالدرجات للشعاع
     const angleDeg = (o.angle * 180) / Math.PI;
-    o.ray.style.transform = `translate(-50%, 0) rotate(${angleDeg + 90}deg)`;
+    o.ray.style.transform = `translate(-50%, 0) rotate(${angleDeg - 90}deg)`;
+    
+    o.el.style.opacity = 0.8 + Math.sin(t * 0.002) * 0.2;
   });
 
   requestAnimationFrame(animateOrbiters);
@@ -287,14 +346,13 @@ requestAnimationFrame(animateOrbiters);
    3) القلوب والورود عند الضغط
    ============================================================ */
 const heartColors = ['#ff1744', '#ff4d6d', '#ff85a2', '#e040fb', '#b388eb', '#9d4edd', '#ff2d75'];
-const flowerEmojis = ['🌹', '🌸', '🌺', '🌷', '💐']; // ورود
+const flowerEmojis = ['🌹', '🌸', '🌺', '🌷', '💐'];
 
 function spawnParticles(x, y, count) {
   for (let i = 0; i < count; i++) {
     const p = document.createElement('div');
     p.className = 'particle';
     
-    // تحديد هل هو قلب أم وردة (50/50)
     const isFlower = Math.random() > 0.5;
     
     if (isFlower) {
@@ -306,12 +364,11 @@ function spawnParticles(x, y, count) {
       p.style.textShadow = `0 0 10px ${color}, 0 0 20px ${color}`;
     }
 
-    const size = 20 + Math.random() * 40; // أحجام متعددة
+    const size = 20 + Math.random() * 40;
     p.style.fontSize = size + 'px';
     p.style.left = x + 'px';
     p.style.top = y + 'px';
 
-    // انتشار عشوائي واسع
     const angle = Math.random() * Math.PI * 2;
     const dist = 150 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.6;
 
@@ -320,21 +377,15 @@ function spawnParticles(x, y, count) {
     p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
     p.style.setProperty('--dur', (2 + Math.random() * 1.5) + 's');
 
-    // تأخير بسيط لكل جسيم
     p.style.animationDelay = (i * 0.03) + 's';
 
     document.body.appendChild(p);
-    
-    // إزالة العنصر بعد انتهاء الأنيميشن
     setTimeout(() => p.remove(), 4000 + i * 30);
   }
 }
 
-/* ============================================================
-   4) حدث الضغط
-   ============================================================ */
 document.addEventListener('click', (e) => {
-  spawnParticles(e.clientX, e.clientY, 25); // 25 جسيماً (قلوب + ورود)
+  spawnParticles(e.clientX, e.clientY, 25);
 });
 </script>
 </body>
